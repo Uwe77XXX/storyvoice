@@ -87,7 +87,35 @@ async function piperApi(){
  })().catch(e=>{piperLoading=null;throw e});
  return piperLoading;
 }
-function piperError(e){const msg=e?.message||String(e);const hint=/ort-wasm|backend|onnx/i.test(msg)?'ONNX-Laufzeit konnte nicht starten. Das Sprachmodell ist nicht zwingend defekt.':'Bitte Internetverbindung prüfen.';piperStatus('Fehler: '+msg+' · '+hint+' Android-Stimme bleibt verfügbar.');return msg}
+// Version 1.3.3: explicitly probe the WASM resources and offer an alternate runtime path.
+// This does not claim to bundle the runtime: it remains a network-dependent experiment.
+const ORT_VERSION='1.18.0';
+const ORT_BASES=[
+ 'https://cdn.jsdelivr.net/npm/onnxruntime-web@'+ORT_VERSION+'/dist/',
+ 'https://unpkg.com/onnxruntime-web@'+ORT_VERSION+'/dist/',
+ 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/'+ORT_VERSION+'/'
+];
+let ortProbeResult=null;
+async function probeOrt(){
+ const info=$('piperDiagnostics');info.textContent='Prüfe WebAssembly und alternative ONNX-Quellen …';
+ const results=[];
+ for(const base of ORT_BASES){
+  const url=base+'ort-wasm-simd.mjs';
+  try{const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(9000)});
+   const type=response.headers.get('content-type')||'';
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const content=await response.text();
+   if(!content.includes('WebAssembly')&&!content.includes('wasm'))throw Error('Unerwarteter Modulinhalt');
+   results.push('✓ '+new URL(base).hostname+' erreichbar ('+Math.round(content.length/1024)+' KB)');
+   if(!ortProbeResult)ortProbeResult=base;
+  }catch(e){results.push('✗ '+new URL(base).hostname+': '+e.message)}
+ }
+ info.textContent=results.join(' · ')+(ortProbeResult?' · Mindestens eine Quelle erreichbar. Das beweist noch nicht, dass Piper startet.':' · Keine geprüfte Quelle erreichbar.');
+ return ortProbeResult;
+}
+$('piperDiagnose').onclick=probeOrt;
+$('piperReset').onclick=()=>{piperLib=null;piperLoading=null;stopPiperAudio();piperStatus('Piper-Engine zurückgesetzt. Bitte Laufzeit prüfen und erneut testen.');};
+function piperError(e){const msg=e?.message||String(e);const hint=/ort-wasm|backend|onnx/i.test(msg)?'ONNX-Laufzeit konnte nicht starten. Bitte „Laufzeit prüfen“ ausführen. Die App verwendet derzeit noch externe ONNX-Dateien.':'Bitte Internetverbindung prüfen.';piperStatus('Fehler: '+msg+' · '+hint+' Android-Stimme bleibt verfügbar.');return msg}
 async function piperFind(){piperStatus('Lade Piper-Stimmenliste …');try{let api=await piperApi(),all=await api.voices();let keys=Array.isArray(all)?all.map(v=>typeof v==='string'?v:(v.key||v.id||v.voiceId)).filter(Boolean):Object.keys(all||{});let german=keys.filter(k=>/^de[_-]/i.test(k)).sort();let sel=$('piperVoice'),old=sel.value||read(PREF,{}).piperVoice;sel.replaceChildren();for(let key of german){let o=document.createElement('option');o.value=key;o.textContent=key.replace(/^de_DE-/,'').replace(/-(low|medium|high)$/,' ($1)');sel.append(o)}if(german.includes(old))sel.value=old;else if(german.some(k=>/thorsten.*low/i.test(k)))sel.value=german.find(k=>/thorsten.*low/i.test(k));piperStatus(german.length?`${german.length} deutsche Modelle gefunden. Wähle eine Stimme und tippe auf „Piper testen“. Beim ersten Mal werden Modelldaten geladen.`:'Keine deutschen Modelle in dieser Bibliothek gefunden.');savePrefs()}catch(e){piperError(e)}}
 $('piperFind').onclick=piperFind;
 $('piperDownload').onclick=async()=>{let id=$('piperVoice').value;if(!id){piperStatus('Bitte zuerst deutsche Stimmen suchen.');return}piperStatus('Lade Modell '+id+' … das kann dauern.');try{let api=await piperApi();await api.download(id,p=>{if(p&&p.total){piperStatus(`Modell-Download: ${Math.round(p.loaded/p.total*100)} %`)}else piperStatus('Lade Sprachmodell …')});piperStatus('Modell gespeichert: '+id)}catch(e){piperError(e)}};
@@ -105,7 +133,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 // Versionsdiagnose: Netzwerkstand unabhängig vom Cache prüfen.
-const STORYVOICE_VERSION='1.3.2';
+const STORYVOICE_VERSION='1.3.3';
 $('appVersion').textContent=STORYVOICE_VERSION;
 $('reloadApp').onclick=()=>location.reload();
 $('checkUpdate').onclick=async()=>{
