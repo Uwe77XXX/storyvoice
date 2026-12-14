@@ -103,3 +103,21 @@ let prefIds=['speechEngine','piperVoice','soundSource','allVoices','mode','profi
 $('recordingOptions').hidden=$('soundSource').value!=='recording';loadRecording();loadVoices();syncRanges();setView(localStorage.getItem(VIEW_KEY)||'sleep');renderPlayer();
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});$('install').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true}};
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// Versionsdiagnose: Netzwerkstand unabhängig vom Cache prüfen.
+const STORYVOICE_VERSION='1.3.2';
+$('appVersion').textContent=STORYVOICE_VERSION;
+$('reloadApp').onclick=()=>location.reload();
+$('checkUpdate').onclick=async()=>{
+ const info=$('updateStatus');info.textContent='Prüfe GitHub-Pages-Version …';
+ try{
+  const response=await fetch('./index.html?versioncheck='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const html=await response.text();
+  const match=html.match(/StoryVoice\s+(\d+\.\d+\.\d+)\s*·/);
+  if(!match)throw Error('Versionsnummer auf dem Server nicht gefunden');
+  const remote=match[1];
+  info.textContent=remote===STORYVOICE_VERSION?'Version '+remote+' ist aktuell.':'Server: '+remote+' · Installiert: '+STORYVOICE_VERSION+'. Falls der Server neuer ist: „App neu laden“ wählen.';
+  if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.getRegistration();await reg?.update()}
+ }catch(err){info.textContent='Versionsprüfung fehlgeschlagen: '+err.message+'. Bitte Internetverbindung prüfen.'}
+};
