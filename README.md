@@ -1,19 +1,16 @@
-# StoryVoice 1.1 – GitHub Pages
+# StoryVoice 1.1.1
 
-## Installation / Update
-1. Zuerst in StoryVoice 1.0 **Bibliothek sichern** auswählen und die JSON-Datei aufheben.
-2. Die sieben Dateien dieses ZIPs entpacken und im **bestehenden** GitHub-Repository `storyvoice` im Hauptverzeichnis hochladen. Gleichnamige Dateien überschreiben (Commit changes). **Nicht** die ZIP-Datei selbst hochladen.
-3. GitHub Pages bleibt auf `main` / `(root)` eingestellt.
-4. Seite neu laden, bei Bedarf Browser-Tab schließen und erneut öffnen. Die PWA aktualisiert ihren Offline-Cache.
+Installierbare GitHub-Pages-Web-App für Geschichten und Lerntexte. Update der Version 1.1.
 
-## Neu in 1.1
-- Umschaltbare **Schlafansicht** (bekanntes dunkles Layout) und **Normalansicht** (helles Layout mit grafischen Buchkarten).
-- Bibliothek nach Geschichten und Lerninhalten filtern.
-- Zusätzliche Suche nach Android-Systemstimmen und Anzeige, wie viele deutsche Stimmen der Browser tatsächlich erkennt.
-- Alle bisherigen Hörbücher, Kapitel, Einstellungen und der Sicherungsimport bleiben kompatibel.
+## Neu
+- Grafisch aufgewertete Normalansicht, bisheriger Schlafmodus bleibt.
+- Zwei Hintergrundklang-Quellen: dynamisch synthetisierte Klänge oder eigene echte Naturaufnahme (MP3/OGG/WAV).
+- Eigene Aufnahme wird in IndexedDB lokal gespeichert und geloopt; **keine lizenzpflichtigen oder fremden Naturaufnahmen im Paket**.
+- Sehr leise, nichtlineare Lautstärkekurve, variierende synthetische Geräusche, Musik-Nachlauf und Ausblenden.
+- Erweiterte Stimmdiagnose mit allen vom Browser gelieferten Stimmen und Option, auch nicht-deutsche Stimmen aufzulisten.
 
-## Grenzen
-- Stimmprofile verändern Tempo/Tonhöhe, nicht die echte Sprecheridentität. Piper-Stimmen sind noch nicht integriert.
-- Android/Browser entscheiden über verfügbare Stimmen und Wiedergabe bei gesperrtem Bildschirm.
-- KI-Lernstudio und Fotoimport sind für spätere Versionen geplant.
-- Der Normalmodus enthält grafische Platzhalter statt automatisch generierter Buchcover.
+## Installation
+Alle sieben Dateien im Hauptverzeichnis des bestehenden GitHub-Repositories ersetzen. GitHub Pages: main / (root). Nach dem Deployment die Seite aktualisieren, ggf. PWA einmal schließen und erneut öffnen.
+
+## Wichtig
+Die App nutzt weiterhin Android-/Browser-System-TTS. Zusätzliche Piper-Stimmen sind noch nicht integriert. Eine echte Naturaufnahme muss der Nutzer selbst hochladen; damit werden keine ungeprüften Audiodateien verteilt. Bereits gespeicherte Geschichten werden im vorhandenen LocalStorage-Format weiterverwendet. Vor Updates Bibliothek sichern. Wiedergabe bei gesperrtem Bildschirm ist browserabhängig.
