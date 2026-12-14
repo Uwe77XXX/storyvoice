@@ -68,11 +68,26 @@ $('refreshVoices').onclick=()=>{loadVoices();setTimeout(loadVoices,700)};
 // Piper TTS experiment: browser-only inference using @mintplex-labs/piper-tts-web.
 // This library fetches model files and caches them in origin-private file storage.
 let piperLib=null,piperAudio=null,piperAudioURL=null,piperLoading=null;
-const PIPER_MODULE='https://esm.sh/@mintplex-labs/piper-tts-web?bundle';
+const PIPER_MODULES=['https://esm.sh/@mintplex-labs/piper-tts-web?bundle','https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web/+esm'];
 function piperStatus(message){$('piperStatus').textContent=message}
 function stopPiperAudio(){if(piperAudio){piperAudio.pause();piperAudio.onended=null;piperAudio.onerror=null;piperAudio.src='';piperAudio=null}if(piperAudioURL){URL.revokeObjectURL(piperAudioURL);piperAudioURL=null}}
-async function piperApi(){if(piperLib)return piperLib;if(!piperLoading)piperLoading=import(PIPER_MODULE).then(mod=>{if(typeof mod.predict!=='function'||typeof mod.voices!=='function')throw Error('Piper-Bibliothek hat keine erwartete Schnittstelle.');return piperLib=mod}).catch(e=>{piperLoading=null;throw e});return piperLoading}
-function piperError(e){const msg=e?.message||String(e);piperStatus('Fehler: '+msg+' · Bitte Internet prüfen oder Android-Stimme wählen.');return msg}
+async function piperApi(){
+ if(piperLib)return piperLib;
+ if(!piperLoading)piperLoading=(async()=>{
+  let errors=[];
+  for(const url of PIPER_MODULES){
+   try{
+    const mod=await import(/* webpackIgnore: true */ url);
+    if(typeof mod.predict!=='function'||typeof mod.voices!=='function')throw Error('Schnittstelle nicht vorhanden');
+    piperStatus('Piper-Bibliothek geladen. Prüfe Sprachmodell …');
+    return piperLib=mod;
+   }catch(e){errors.push(new URL(url).hostname+': '+(e?.message||e));}
+  }
+  throw Error('Bibliothek konnte nicht geladen werden: '+errors.join(' | '));
+ })().catch(e=>{piperLoading=null;throw e});
+ return piperLoading;
+}
+function piperError(e){const msg=e?.message||String(e);const hint=/ort-wasm|backend|onnx/i.test(msg)?'ONNX-Laufzeit konnte nicht starten. Das Sprachmodell ist nicht zwingend defekt.':'Bitte Internetverbindung prüfen.';piperStatus('Fehler: '+msg+' · '+hint+' Android-Stimme bleibt verfügbar.');return msg}
 async function piperFind(){piperStatus('Lade Piper-Stimmenliste …');try{let api=await piperApi(),all=await api.voices();let keys=Array.isArray(all)?all.map(v=>typeof v==='string'?v:(v.key||v.id||v.voiceId)).filter(Boolean):Object.keys(all||{});let german=keys.filter(k=>/^de[_-]/i.test(k)).sort();let sel=$('piperVoice'),old=sel.value||read(PREF,{}).piperVoice;sel.replaceChildren();for(let key of german){let o=document.createElement('option');o.value=key;o.textContent=key.replace(/^de_DE-/,'').replace(/-(low|medium|high)$/,' ($1)');sel.append(o)}if(german.includes(old))sel.value=old;else if(german.some(k=>/thorsten.*low/i.test(k)))sel.value=german.find(k=>/thorsten.*low/i.test(k));piperStatus(german.length?`${german.length} deutsche Modelle gefunden. Wähle eine Stimme und tippe auf „Piper testen“. Beim ersten Mal werden Modelldaten geladen.`:'Keine deutschen Modelle in dieser Bibliothek gefunden.');savePrefs()}catch(e){piperError(e)}}
 $('piperFind').onclick=piperFind;
 $('piperDownload').onclick=async()=>{let id=$('piperVoice').value;if(!id){piperStatus('Bitte zuerst deutsche Stimmen suchen.');return}piperStatus('Lade Modell '+id+' … das kann dauern.');try{let api=await piperApi();await api.download(id,p=>{if(p&&p.total){piperStatus(`Modell-Download: ${Math.round(p.loaded/p.total*100)} %`)}else piperStatus('Lade Sprachmodell …')});piperStatus('Modell gespeichert: '+id)}catch(e){piperError(e)}};
