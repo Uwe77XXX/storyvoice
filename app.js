@@ -40,28 +40,30 @@ $('testVoice').onclick=()=>{speechSynthesis.cancel();let u=new SpeechSynthesisUt
 // Two ambience sources: local user recordings and original procedural WebAudio sound.
 // A nonlinear volume curve keeps the background far below the spoken voice.
 let recordingURL=null, recordingBlob=null, noiseSources=[];
-function gainLevel(){let n=Number($('ambientVolume').value)/100;return Math.pow(n,2)*0.20}
+function gainLevel(){let n=Number($('ambientVolume').value)/100;return Math.pow(n,1.7)*0.85}
 function updateAmbientVolume(){let g=gainLevel();if(ambientCtx&&ambientNodes[0])ambientNodes[0].gain.setTargetAtTime(g,ambientCtx.currentTime,.12);if(ambientAudio)ambientAudio.volume=Math.min(1,g)}
 function openSoundDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open('storyvoice-sounds',1);r.onupgradeneeded=()=>r.result.createObjectStore('recordings');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function saveRecording(blob){let db=await openSoundDB();await new Promise((resolve,reject)=>{let t=db.transaction('recordings','readwrite');t.objectStore('recordings').put(blob,'nature');t.oncomplete=resolve;t.onerror=()=>reject(t.error)});db.close()}
 async function loadRecording(){try{let db=await openSoundDB();let data=await new Promise((resolve,reject)=>{let r=db.transaction('recordings').objectStore('recordings').get('nature');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});db.close();recordingBlob=data||null;$('recordingName').textContent=data?`Gespeichert: ${(data.name||'Naturaufnahme')} (${(data.size/1048576).toFixed(1)} MB)`:'Noch keine Aufnahme gespeichert.'}catch(e){$('recordingName').textContent='Speicher nicht verfügbar: '+e.message}}
-$('recordingFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('audio/'))return alert('Bitte eine Audiodatei auswählen.');try{await saveRecording(f);await loadRecording();if($('soundSource').value==='recording')startSound()}catch(err){alert('Speichern fehlgeschlagen: '+err.message)}e.target.value=''};
+$('recordingFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('audio/'))return alert('Bitte eine Audiodatei auswählen.');try{await saveRecording(f);await loadRecording();soundStatus('Aufnahme gespeichert. Mit „Klang testen“ abspielen.')}catch(err){alert('Speichern fehlgeschlagen: '+err.message)}e.target.value=''};
 $('removeRecording').onclick=async()=>{try{let db=await openSoundDB();await new Promise((res,rej)=>{let t=db.transaction('recordings','readwrite');t.objectStore('recordings').delete('nature');t.oncomplete=res;t.onerror=()=>rej(t.error)});db.close();recordingBlob=null;stopSound();await loadRecording()}catch(e){alert(e.message)}};
 $('soundSource').onchange=()=>{$('recordingOptions').hidden=$('soundSource').value!=='recording';stopSound()};
 $('allVoices').onchange=()=>{loadVoices();savePrefs()};
 function makeNoise(ctx,seconds=13){let b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*seconds),ctx.sampleRate),d=b.getChannelData(0);let prev=0;for(let i=0;i<d.length;i++){prev=prev*.82+(Math.random()*2-1)*.18;d[i]=prev*.85+(Math.random()*2-1)*.15}return b}
-function startSound(){if($('ambient').value==='off')return;stopSound();if($('soundSource').value==='recording'){
- if(!recordingBlob){status('Bitte zuerst eine eigene Naturaufnahme auswählen.');return}
- recordingURL=URL.createObjectURL(recordingBlob);ambientAudio=new Audio(recordingURL);ambientAudio.loop=true;ambientAudio.volume=gainLevel();ambientAudio.play().catch(e=>status('Audio konnte nicht gestartet werden: '+e.message));return;
+function startSound(){stopSound();if($('soundSource').value==='recording'){
+ if(!recordingBlob){soundStatus('Bitte zuerst eine eigene Naturaufnahme auswählen.');return}
+ recordingURL=URL.createObjectURL(recordingBlob);ambientAudio=new Audio();ambientAudio.preload='metadata';ambientAudio.loop=true;ambientAudio.volume=gainLevel();ambientAudio.onerror=()=>soundStatus('Datei kann nicht abgespielt werden. Bitte MP3 oder OGG testen.');ambientAudio.src=recordingURL;ambientAudio.play().then(()=>soundStatus('Naturaufnahme läuft.')).catch(e=>soundStatus('Abspielen fehlgeschlagen: '+e.message));return;
 }
+if($('ambient').value==='off'){soundStatus('Bitte zuerst ein künstliches Geräusch auswählen.');return}
 try{let ctx=new (window.AudioContext||window.webkitAudioContext)();ambientCtx=ctx;let master=ctx.createGain();master.gain.value=gainLevel();master.connect(ctx.destination);ambientNodes=[master];let kind=$('ambient').value;
  if(kind==='music'){for(let freq of [130.81,196,261.63]){let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.value=.12;osc.connect(gain).connect(master);osc.start();ambientNodes.push(osc)}}
  else {let src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),motion=ctx.createGain();src.buffer=makeNoise(ctx);src.loop=true;filter.type=kind==='forest'?'bandpass':'lowpass';filter.frequency.value=kind==='sea'?450:kind==='forest'?1300:3200;motion.gain.value=.65;src.connect(filter).connect(motion).connect(master);src.start();ambientNodes.push(src);
  let next=()=>{if(ambientCtx!==ctx)return;let now=ctx.currentTime,seconds=kind==='sea'?3+Math.random()*5:kind==='forest'?1+Math.random()*4:2+Math.random()*4;motion.gain.cancelScheduledValues(now);motion.gain.setTargetAtTime(.2+Math.random()*.7,now,seconds/3);filter.frequency.setTargetAtTime((kind==='sea'?250:kind==='forest'?900:2000)+Math.random()*(kind==='sea'?550:kind==='forest'?1400:2300),now,seconds/3);ambientTimer=setTimeout(next,seconds*1000)};next();
- }}catch(e){status('Hintergrundklang nicht verfügbar: '+e.message)}}
+ }soundStatus('Künstlicher Klang läuft.')}catch(e){soundStatus('Hintergrundklang nicht verfügbar: '+e.message)}}
+function soundStatus(message){$('soundStatus').textContent=message}
 function stopSound(){clearTimeout(ambientTimer);clearTimeout(fadeTimer);ambientTimer=null;fadeTimer=null;if(ambientAudio){ambientAudio.pause();ambientAudio.src='';ambientAudio=null}if(recordingURL){URL.revokeObjectURL(recordingURL);recordingURL=null}if(ambientCtx){ambientCtx.close().catch(()=>{});ambientCtx=null}ambientNodes=[]}
 function finishSound(){clearTimeout(afterTimer);let m=$('afterMinutes').value;if(m==='unlimited')return;if(m==='0'){stopSound();return}let mins=Number(m);afterTimer=setTimeout(()=>{if(!$('fade').checked){stopSound();return}if(ambientCtx&&ambientNodes[0]){let ctx=ambientCtx,master=ambientNodes[0];master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(0,ctx.currentTime,5)}if(ambientAudio){let initial=ambientAudio.volume,steps=40,i=0;let interval=setInterval(()=>{if(!ambientAudio){clearInterval(interval);return}i++;ambientAudio.volume=Math.max(0,initial*(1-i/steps));if(i>=steps)clearInterval(interval)},500)}fadeTimer=setTimeout(stopSound,21000)},mins*60000)}
-$('ambientTest').onclick=startSound;$('ambientStop').onclick=stopSound;
+$('ambientTest').onclick=()=>{soundStatus('Starte Klang …');startSound()};$('ambientStop').onclick=()=>{stopSound();soundStatus('Klang gestoppt.')};
 $('refreshVoices').onclick=()=>{loadVoices();setTimeout(loadVoices,700)};
 $('bookFilter').onchange=renderBooks;
 const VIEW_KEY='storyvoice-view-v1';function setView(v){document.body.classList.toggle('normal-view',v==='normal');$('themeToggle').textContent=v==='normal'?'☾ Schlafansicht':'☀ Normalansicht';localStorage.setItem(VIEW_KEY,v);renderBooks()}$('themeToggle').onclick=()=>setView(document.body.classList.contains('normal-view')?'sleep':'normal');

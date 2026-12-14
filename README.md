@@ -1,16 +1,19 @@
-# StoryVoice 1.1.1
+# StoryVoice 1.1.2 – GitHub Pages
 
-Installierbare GitHub-Pages-Web-App für Geschichten und Lerntexte. Update der Version 1.1.
+Korrekturupdate auf Basis von 1.1.1. Alle sieben Dateien in das bestehende Repository hochladen und ersetzen.
 
-## Neu
-- Grafisch aufgewertete Normalansicht, bisheriger Schlafmodus bleibt.
-- Zwei Hintergrundklang-Quellen: dynamisch synthetisierte Klänge oder eigene echte Naturaufnahme (MP3/OGG/WAV).
-- Eigene Aufnahme wird in IndexedDB lokal gespeichert und geloopt; **keine lizenzpflichtigen oder fremden Naturaufnahmen im Paket**.
-- Sehr leise, nichtlineare Lautstärkekurve, variierende synthetische Geräusche, Musik-Nachlauf und Ausblenden.
-- Erweiterte Stimmdiagnose mit allen vom Browser gelieferten Stimmen und Option, auch nicht-deutsche Stimmen aufzulisten.
+## Änderungen
+- Eigene Naturaufnahme wird unabhängig von der Auswahl „Geräusch“ abgespielt.
+- Audio-Test mit eigener Status-/Fehleranzeige.
+- Lautstärke 0–100 %, angepasste Kennlinie für leise und lautere Wiedergabe.
+- Mobilansicht der Dateiauswahl überarbeitet.
+- Service-Worker-Cache aktualisiert.
 
-## Installation
-Alle sieben Dateien im Hauptverzeichnis des bestehenden GitHub-Repositories ersetzen. GitHub Pages: main / (root). Nach dem Deployment die Seite aktualisieren, ggf. PWA einmal schließen und erneut öffnen.
+## Test
+1. Klangquelle „Echte Naturaufnahme“ wählen, Audiodatei importieren, „Klang testen“ drücken.
+2. Für künstliche Klänge „Dynamisch erzeugte Klänge“ wählen und unter „Geräusch“ etwas anderes als „Aus“ auswählen.
+3. Auf die Statusmeldung unter dem Lautstärkeregler achten.
 
-## Wichtig
-Die App nutzt weiterhin Android-/Browser-System-TTS. Zusätzliche Piper-Stimmen sind noch nicht integriert. Eine echte Naturaufnahme muss der Nutzer selbst hochladen; damit werden keine ungeprüften Audiodateien verteilt. Bereits gespeicherte Geschichten werden im vorhandenen LocalStorage-Format weiterverwendet. Vor Updates Bibliothek sichern. Wiedergabe bei gesperrtem Bildschirm ist browserabhängig.
+Hinweis: Sehr große Dateien (z. B. 167 MB) können je nach Gerät und Browserspeicher problematisch sein. Die App speichert die Datei in IndexedDB und spielt sie über eine Blob-URL ab. Eine vollständige Android-Laufzeitprüfung ist noch erforderlich.
+
+Vor einem Update: Bibliothek sichern.
