@@ -1,13 +1,7 @@
-# StoryVoice 1.5.3 – Wissensbibliothek
+StoryVoice 1.6.2 – Bilder und Bild-Quiz
 
-GitHub-Pages-App. Alle sieben App-Dateien aus diesem Ordner in das Stammverzeichnis des Repositories hochladen. Die SVLP-Vorlage ist eine zusätzliche Beispieldatei und muss nicht hochgeladen werden.
+GitHub: Die sieben App-Dateien (index.html, app.js, style.css, sw.js, manifest.webmanifest, icon.svg, README.md) ins Repository hochladen. Die beiliegende NaWi-Testdatei ist zum Import in der App, nicht für das GitHub-Root.
 
-## Neu
-- Fachkacheln automatisch aus importierten Lernpaketen, dann Themen, dann Lernen/Quiz/Fortschritt.
-- Import, ChatGPT-Auftrag, Vorlagen und Verwaltung im ⋮-Menü.
-- Hintergrundklänge werden im Lernstudio und bei Lerntexten nicht gestartet.
-- Englische Lernpakete nutzen bevorzugt eine verfügbare en-GB-Systemstimme.
-- Android-Zurück-Navigation innerhalb der Lernbibliothek.
-- Vorhandene Bibliothek und Testergebnisse bleiben unter denselben lokalen Speicherschlüsseln erhalten.
+SVLP 1.1 erweitert Kapitel um images: [{kind:"original"|"interactive",src:"data:image/jpeg;base64,...",caption:"...",labels:[{name:"...",x:30,y:40}]}]. Die alte SVLP-1.0-Datei bleibt kompatibel. Originalseiten sind aus den bereitgestellten Fotos übernommen.
 
-Vor dem Update die Bibliothek sichern. Offline/PWA-Cache kann nach Upload eine Aktualisierung benötigen.
+Hinweis: Große Bildpakete können Browser-Lokalspeicher füllen. Vor dem Update Bibliothek sichern. Das Bild-Quiz in dieser Version ist eine Zuordnung anhand von Begriffen, kein punktgenaues Tippen im Diagramm.
