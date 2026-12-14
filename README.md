@@ -1,13 +1,19 @@
-# StoryVoice 1.3.5 – Systemstimme
-
-Piper-Oberfläche und Piper-Programmlogik entfernt. Android-/Browser-Systemstimme ist die einzige Sprachengine. Kapitel, Bibliothek, Stimmprofile (Tempo/Tonhöhe), MP3-Naturaufnahmen, Sleep-Timer, Versionsanzeige und Updateprüfung bleiben erhalten.
+# StoryVoice 1.5.2 – Lernpakete teilen und persönlicher Fortschritt
 
 ## Installation
-Vor dem Update die Bibliothek in StoryVoice exportieren. Alle sieben Dateien im GitHub-Repository im Hauptverzeichnis ersetzen, Commit ausführen, anschließend unter Einstellungen die Version 1.3.5 kontrollieren.
+Die sieben App-Dateien `index.html`, `app.js`, `style.css`, `sw.js`, `manifest.webmanifest`, `icon.svg` und `README.md` in das GitHub-Repository hochladen und vorhandene Dateien ersetzen. Die beiliegende `.storyvoice.json` ist nur eine Beispieldatei und muss nicht hochgeladen werden.
 
-## Hinweise
-Die Sprachprofile ändern nur Tonhöhe und Geschwindigkeit, nicht die tatsächliche Sprecherstimme. Die Funktion ist nicht auf einem echten Android-Gerät getestet.
+## Neu
+- Lernstudio: ausgewähltes Lernpaket als `.storyvoice.json` exportieren oder über Android teilen (Bluetooth / Quick Share, sofern unterstützt).
+- Export enthält nur Lernkapitel und Quizfragen, keine persönlichen Lernfortschritte.
+- Lernfortschrittsübersicht über alle lokal gespeicherten Lernpakete.
+- Import auf einem anderen Handy über „Lernpaket importieren“; Fortschritte bleiben auf jedem Gerät getrennt.
+- Keine Anmeldung, keine Cloud, keine Synchronisierung.
 
+## Test
+1. Im Lernstudio Demo-Lernpaket erstellen oder eine SVLP-Datei importieren.
+2. „Lernpaket teilen“ oder „als Datei speichern“ verwenden.
+3. Datei auf ein zweites Handy senden, dort in StoryVoice importieren.
+4. Auf beiden Handys getrennte Quiz-Ergebnisse erzeugen.
 
-## Neu in 1.3.5
-Bibliothek als dunkle Cover-Kacheln, Weiterhören, kompakte Menü- und Importbuttons, Sortierung, optional eigene Buchcover, Schlafansicht weiterhin über das Menü. Buchdaten bleiben unter dem bisherigen lokalen Speicherschlüssel erhalten.
+Vor Updates die Bibliothek über das Menü sichern. Die vorhandenen lokal gespeicherten Daten werden nicht absichtlich gelöscht.

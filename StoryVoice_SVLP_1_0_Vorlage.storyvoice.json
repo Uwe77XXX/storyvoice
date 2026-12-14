@@ -1,0 +1,26 @@
+{
+  "format": "storyvoice-learning-package",
+  "formatVersion": "1.0",
+  "title": "Biologie – Verdauung",
+  "subject": "Biologie",
+  "grade": "6",
+  "chapters": [
+    {
+      "title": "Kapitel 1 – Der Magen",
+      "text": "Im Magen wird Nahrung mit Magensaft durchmischt."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Wo wird Nahrung mit Magensaft durchmischt?",
+      "options": [
+        "Im Magen",
+        "Im Herzen",
+        "In der Lunge",
+        "Im Ohr"
+      ],
+      "answer": 0,
+      "explanation": "Im Magen wird Nahrung mit Magensaft vermischt."
+    }
+  ]
+}
