@@ -18,6 +18,5 @@ body.normal-view{background:#edf1fa;color:#19233b}body.normal-view .brand{color:
 .normal-view #soundStatus{background:#e5eafa}
 @media(max-width:480px){#recordingOptions{padding:12px}#recordingOptions .recording-file{font-size:.75rem}}
 
-.piper-panel{margin:1rem 0;padding:1rem;border:1px solid rgba(132,149,189,.35);border-radius:16px;background:rgba(95,114,169,.08)}.piper-panel .row{display:flex;flex-wrap:wrap;gap:.5rem}.piper-panel .row button{flex:1 1 145px;white-space:normal}.piper-panel select{width:100%;max-width:100%}.piper-panel p{overflow-wrap:anywhere}
 
 .version-panel{border:1px solid rgba(125,142,171,.35);border-radius:16px;padding:16px;margin:12px 0 24px;background:rgba(125,142,171,.07)}.version-panel h2{margin-top:0}.version-panel p{overflow-wrap:anywhere}
