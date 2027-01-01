@@ -1,22 +1,21 @@
-# StoryVoice 1.7.0 – Offline-Audioplayer (Zwischenversion)
+# StoryVoice 1.7.1 – Bildschirm beim Vorlesen wach halten
 
-Alle Dateien aus diesem ZIP ins Stammverzeichnis des bestehenden GitHub-Pages-Repositories hochladen, bestehende Dateien ersetzen. Bibliothek vorab über die vorhandene Exportfunktion sichern.
+Alle Dateien in das Stammverzeichnis des bestehenden GitHub-Pages-Repositories hochladen und gleichnamige Dateien ersetzen. Vorher Bibliothek sichern.
 
 ## Neu
-- Pro Kapitel eigene MP3/M4A/OGG/WAV/WebM-Datei importieren.
-- Audiodateien werden lokal im IndexedDB des Geräts gespeichert.
-- Audio-Wiedergabe über HTMLAudioElement statt speechSynthesis, mit Media Session für Sperrbildschirm-Bedienelemente (soweit Browser/Android unterstützt).
-- Kapitelwechsel, Pause, 15-Sekunden-Sprünge, gespeicherte Hörposition und automatischer Übergang zum nächsten Kapitel, falls dessen Audio vorhanden ist.
-- Bestehender Vorlesemodus und Wissensbibliothek bleiben erhalten.
+- Im Buchplayer ist „Bildschirm während der Wiedergabe wach halten“ standardmäßig eingeschaltet.
+- Nutzt die Screen Wake Lock API über HTTPS. Die Anfrage wird beim Drücken von ▶ gestartet.
+- Bei Pause oder Stopp wird die Displaysperre wieder freigegeben.
+- Bei sichtbarer App wird nach einer Unterbrechung versucht, die Sperre erneut anzufordern.
+- Wahl wird lokal gespeichert; Status wird angezeigt.
+- Bestehende Funktionen aus 1.7.0 einschließlich Audio-Import bleiben erhalten.
 
-## Wichtig
-Diese Zwischenversion erzeugt **keine Audiodateien aus Text**. Das ist mit der Browser-Systemstimme technisch nicht möglich. Für automatische Konvertierung ist ein gesonderter TTS-Dienst oder eine lokale Engine notwendig. GitHub Pages stellt keine serverseitige Sprachsynthese bereit. Es wurde bewusst kein unsicherer API-Schlüssel im Browser eingebaut.
+## Grenzen
+Dies deaktiviert **nicht** die Android-Sicherheitssperre oder den manuellen Ein-/Aus-Knopf. Es verhindert nur, solange die App sichtbar ist und Android es erlaubt, dass das Display automatisch ausgeht. Höherer Akkuverbrauch. Für den Test auf dem Poco Energiesparmodus möglichst deaktivieren.
 
 ## Test
-1. GitHub Pages neu laden; in Einstellungen Version 1.7.0 prüfen.
-2. Buch öffnen, Kapitel auswählen, Audiodatei importieren.
-3. Wiedergabeart „Offline-Audio“ wählen und ▶ drücken.
-4. Bildschirm sperren und Wiedergabe testen.
-5. Alte Browserstimme im anderen Modus gegenprüfen.
-
-Achtung: Audioblobs sind gerätegebunden und nicht im Bibliothek-JSON-Backup enthalten. Große Audiodateien benötigen ausreichend freien Gerätespeicher. Android kann auch HTML-Audio bei aggressiver Akkuoptimierung beenden; es gibt keine Garantie für alle Geräte.
+1. GitHub Pages öffnen, ggf. PWA komplett schließen und erneut öffnen.
+2. Version 1.7.1 in Einstellungen kontrollieren.
+3. Buch öffnen, Option aktiviert lassen, ▶ Vorlesen starten.
+4. Einige Minuten ohne Berührung warten; Display sollte anbleiben.
+5. Pause drücken: Display darf wieder automatisch ausgehen.
